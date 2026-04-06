@@ -1,0 +1,54 @@
+# WIP files (internal process, never publish)
+*.wip.*
+
+# OCaml compiled objects
+*.annot
+*.cmo
+*.cma
+*.cmi
+*.a
+*.o
+*.cmx
+*.cmxs
+*.cmxa
+
+# OCaml binary annotations (for Merlin)
+*.cmt
+*.cmti
+
+# Build directories
+_build/
+dune.lock/
+dev-tools.locks/
+
+# ocamlbuild targets
+*.byte
+*.native
+
+# oasis generated files
+setup.data
+setup.log
+
+# Merlin config
+.merlin
+
+# Dune generated files
+*.install
+
+# Local OPAM switch
+_opam/
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local configuration
+*.local
+.env

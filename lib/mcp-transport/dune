@@ -1,0 +1,4 @@
+(library
+ (name mcp_transport)
+ (public_name mcp-transport)
+ (libraries mcp_protocol yojson unix))

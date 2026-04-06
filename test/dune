@@ -1,0 +1,7 @@
+(tests
+ (names test_protocol test_transport test_sdk)
+ (libraries mcp_protocol mcp_transport mcp_sdk alcotest unix yojson))
+
+(tests
+ (names test_http)
+ (libraries mcp_protocol mcp_transport_http mcp_sdk eio eio_main cohttp-eio alcotest unix yojson))

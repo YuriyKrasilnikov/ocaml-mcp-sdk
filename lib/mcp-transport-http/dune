@@ -1,0 +1,4 @@
+(library
+ (name mcp_transport_http)
+ (public_name mcp-transport-http)
+ (libraries mcp_protocol mcp_sdk yojson eio eio_main cohttp-eio ipaddr unix))
