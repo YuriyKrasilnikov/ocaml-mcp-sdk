@@ -19,34 +19,27 @@
   (alcotest :with-test)))
 
 (package
- (name mcp-transport)
- (synopsis "MCP transport layer with stdio and NDJSON")
- (description "Generic transport interface and stdio implementation with NDJSON framing for MCP servers.")
- (depends
-  (ocaml (>= 5.0))
-  (mcp-protocol (= :version))
-  (yojson (>= 3.0))
-  unix))
-
-(package
- (name mcp-sdk)
- (synopsis "OCaml SDK for building MCP servers")
- (description "High-level SDK for building Model Context Protocol servers. Provides server configuration, request dispatch, lifecycle management, and handler types for tools, resources, prompts, completion, and logging.")
- (depends
-  (ocaml (>= 5.0))
-  (mcp-protocol (= :version))
-  (mcp-transport (= :version))
-  (yojson (>= 3.0))
-  (alcotest :with-test)))
-
-(package
- (name mcp-transport-http)
- (synopsis "Streamable HTTP transport for MCP servers")
- (description "Streamable HTTP transport with SSE streaming, session management, resumability, rate limiting, and authentication for MCP servers. Built on eio and cohttp-eio.")
+ (name mcp-server-eio)
+ (synopsis "OCaml MCP server SDK with eio async runtime")
+ (description "High-level SDK for building MCP servers with eio. Unified dispatch pipeline, JSON Schema input validation, lifecycle management, cancellation, and progress tracking. Includes stdio transport.")
  (depends
   (ocaml (>= 5.2))
   (mcp-protocol (= :version))
-  (mcp-sdk (= :version))
+  (yojson (>= 3.0))
+  (jsonschema-validation (>= 0.1))
+  (eio (>= 1.0))
+  (eio_main (>= 1.0))
+  (uri (>= 4.0))
+  (alcotest :with-test)))
+
+(package
+ (name mcp-http-eio)
+ (synopsis "Streamable HTTP transport for MCP servers (eio)")
+ (description "Streamable HTTP transport with SSE streaming, session management, per-stream resumability, rate limiting, and origin validation for MCP servers.")
+ (depends
+  (ocaml (>= 5.2))
+  (mcp-server-eio (= :version))
+  (mcp-protocol (= :version))
   (yojson (>= 3.0))
   (eio (>= 1.0))
   (eio_main (>= 1.0))

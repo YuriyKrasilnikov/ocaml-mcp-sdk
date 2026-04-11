@@ -165,12 +165,16 @@ module Resource = struct
     name : string;
     description : string option;
     mime_type : string option;
+    annotations : Annotations.t option;
+    size : int option;
   }
 
   let yojson_of_t t =
     let fields = [("uri", `String t.uri); ("name", `String t.name)] in
     let fields = match t.description with Some d -> ("description", `String d) :: fields | None -> fields in
     let fields = match t.mime_type with Some m -> ("mimeType", `String m) :: fields | None -> fields in
+    let fields = match t.annotations with Some a -> ("annotations", Annotations.yojson_of_t a) :: fields | None -> fields in
+    let fields = match t.size with Some s -> ("size", `Int s) :: fields | None -> fields in
     `Assoc fields
 
   let t_of_yojson = function
@@ -179,7 +183,9 @@ module Resource = struct
       let name = match List.assoc "name" fields with `String s -> s | _ -> failwith "bad name" in
       let description = match List.assoc_opt "description" fields with Some (`String s) -> Some s | _ -> None in
       let mime_type = match List.assoc_opt "mimeType" fields with Some (`String s) -> Some s | _ -> None in
-      { uri; name; description; mime_type }
+      let annotations = match List.assoc_opt "annotations" fields with Some j -> Some (Annotations.t_of_yojson j) | None -> None in
+      let size = match List.assoc_opt "size" fields with Some (`Int i) -> Some i | _ -> None in
+      { uri; name; description; mime_type; annotations; size }
     | _ -> failwith "resource must be object"
 end
 
@@ -223,12 +229,14 @@ module Resource_template = struct
     name : string;
     description : string option;
     mime_type : string option;
+    annotations : Annotations.t option;
   }
 
   let yojson_of_t t =
     let fields = [("uriTemplate", `String t.uri_template); ("name", `String t.name)] in
     let fields = match t.description with Some d -> ("description", `String d) :: fields | None -> fields in
     let fields = match t.mime_type with Some m -> ("mimeType", `String m) :: fields | None -> fields in
+    let fields = match t.annotations with Some a -> ("annotations", Annotations.yojson_of_t a) :: fields | None -> fields in
     `Assoc fields
 
   let t_of_yojson = function
@@ -237,7 +245,8 @@ module Resource_template = struct
       let name = match List.assoc "name" fields with `String s -> s | _ -> failwith "bad name" in
       let description = match List.assoc_opt "description" fields with Some (`String s) -> Some s | _ -> None in
       let mime_type = match List.assoc_opt "mimeType" fields with Some (`String s) -> Some s | _ -> None in
-      { uri_template; name; description; mime_type }
+      let annotations = match List.assoc_opt "annotations" fields with Some j -> Some (Annotations.t_of_yojson j) | None -> None in
+      { uri_template; name; description; mime_type; annotations }
     | _ -> failwith "resource template must be object"
 end
 
@@ -323,6 +332,17 @@ module Prompt_get_result = struct
     let fields = match t.description with Some d -> ("description", `String d) :: fields | None -> fields in
     let fields = match t.meta with Some m -> ("_meta", m) :: fields | None -> fields in
     `Assoc fields
+
+  let t_of_yojson = function
+    | `Assoc fields ->
+      let description = match List.assoc_opt "description" fields with Some (`String s) -> Some s | _ -> None in
+      let messages = match List.assoc "messages" fields with
+        | `List items -> List.map Prompt_message.t_of_yojson items
+        | _ -> failwith "messages must be array"
+      in
+      let meta = List.assoc_opt "_meta" fields in
+      { description; messages; meta }
+    | _ -> failwith "prompt get result must be object"
 end
 
 (* ── Progress ────────────────────────────────────────────────── *)
@@ -481,6 +501,20 @@ module Model_preferences = struct
     let fields = match t.speed_priority with Some v -> ("speedPriority", `Float v) :: fields | None -> fields in
     let fields = match t.intelligence_priority with Some v -> ("intelligencePriority", `Float v) :: fields | None -> fields in
     `Assoc fields
+
+  let get_float key fields =
+    match List.assoc_opt key fields with Some (`Float f) -> Some f | Some (`Int i) -> Some (Float.of_int i) | _ -> None
+
+  let t_of_yojson = function
+    | `Assoc fields ->
+      let hints = match List.assoc_opt "hints" fields with
+        | Some (`List items) -> Some (List.map Model_hint.t_of_yojson items)
+        | _ -> None in
+      let cost_priority = get_float "costPriority" fields in
+      let speed_priority = get_float "speedPriority" fields in
+      let intelligence_priority = get_float "intelligencePriority" fields in
+      { hints; cost_priority; speed_priority; intelligence_priority }
+    | _ -> failwith "model preferences must be object"
 end
 
 (** Parameters for [sampling/createMessage] (server → client). *)
@@ -502,6 +536,21 @@ module Sampling_params = struct
     let fields = match t.system_prompt with
       | Some sp -> ("systemPrompt", `String sp) :: fields | None -> fields in
     `Assoc fields
+
+  let t_of_yojson = function
+    | `Assoc fields ->
+      let messages = match List.assoc "messages" fields with
+        | `List items -> List.map Prompt_message.t_of_yojson items
+        | _ -> failwith "messages must be array"
+      in
+      let model_preferences = match List.assoc_opt "modelPreferences" fields with
+        | Some j -> Some (Model_preferences.t_of_yojson j) | None -> None in
+      let system_prompt = match List.assoc_opt "systemPrompt" fields with
+        | Some (`String s) -> Some s | _ -> None in
+      let max_tokens = match List.assoc "maxTokens" fields with
+        | `Int i -> i | _ -> failwith "maxTokens must be int" in
+      { messages; model_preferences; system_prompt; max_tokens }
+    | _ -> failwith "sampling params must be object"
 end
 
 (** Result of [sampling/createMessage]. *)

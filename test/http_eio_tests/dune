@@ -1,0 +1,3 @@
+(library
+ (name http_eio_tests)
+ (libraries mcp_protocol mcp_server_eio mcp_http_eio alcotest yojson eio eio_main eio.mock cohttp-eio))

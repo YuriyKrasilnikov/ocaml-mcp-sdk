@@ -1,0 +1,5 @@
+(library
+ (name mcp_server_eio)
+ (public_name mcp-server-eio)
+ (libraries mcp_protocol jsonschema-validation yojson eio eio_main uri)
+ (preprocess (pps ppx_yojson_conv)))

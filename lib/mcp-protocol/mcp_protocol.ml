@@ -31,4 +31,5 @@ module Model_hint = Types.Model_hint
 module Root = Types.Root
 module Server_info = Types.Server_info
 module Capabilities = Types.Capabilities
+module Message = Message
 module Codec = Codec

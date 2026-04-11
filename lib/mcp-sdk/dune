@@ -1,4 +1,0 @@
-(library
- (name mcp_sdk)
- (public_name mcp-sdk)
- (libraries mcp_protocol mcp_transport yojson))
